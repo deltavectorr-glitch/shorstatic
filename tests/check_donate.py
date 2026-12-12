@@ -57,7 +57,7 @@ RECEIPT_LINE = (
     "are not used for marketing."
 )
 
-LEDE = "Give by bank transfer (NEFT/IMPS/RTGS) or UPI. This page is for individual donors and CSR desks."
+LEDE = "Give by bank transfer (NEFT/IMPS/RTGS) or UPI. This page is for individual donors and institutional & corporate partnerships."
 
 GIVE_NAV = ["Work", "Events", "About", "Contact", "Donate"]
 
@@ -110,7 +110,7 @@ class LinkParser(HTMLParser):
             self._capture = "desktop"
             self._buf = []
             self.desktop.append((href, ""))
-        elif href.endswith("give.html") and "Give / CSR" in "":
+        elif href.endswith("give.html") and "Give" in "":
             pass
 
     def handle_endtag(self, tag: str) -> None:
@@ -131,10 +131,10 @@ class LinkParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._capture:
             self._buf.append(data)
-        if "Give / CSR" in data:
+        if data.strip() == "Give":
             for parent, attr in reversed(self.stack):
-                if parent == "a":
-                    self.footer_give.append((attr.get("href", ""), "Give / CSR"))
+                if parent == "a" and attr.get("href") == "/give":
+                    self.footer_give.append(("/give", "Give"))
                     break
 
 
@@ -270,7 +270,7 @@ def check_nav(errors: list[str]) -> None:
                 target = (page.parent / href).resolve()
             if not target.is_file():
                 fail(errors, f"{rel} nav link {href} does not resolve")
-        if parser.footer_give != [("/give", "Give / CSR")]:
+        if parser.footer_give != [("/give", "Give")]:
             fail(errors, f"{rel} footer Give link is {parser.footer_give}")
         if rel.as_posix() == "give.html":
             donate = [href for href, text in parser.desktop if text == "Donate"]
